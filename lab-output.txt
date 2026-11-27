@@ -1,0 +1,66 @@
+=== VM AND ENGINE ===
+lab5-debian
+Debian GNU/Linux 13 (trixie)
+docker-ce	5:29.10.1-1~debian.13~trixie
+docker-ce-cli	5:29.10.1-1~debian.13~trixie
+CPUs=2 MemTotal=3116912640
+29.10.1
+=== FIRST RUN ===
+8.0: Pulling from library/mysql
+Digest: sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+Status: Downloaded newer image for mysql:8.0
+docker.io/library/mysql:8.0
+6.8-php8.3-apache: Pulling from library/wordpress
+Digest: sha256:30bff39330d1693b0ce13d32fc9b7bb67193064f040b7d60d3494e136fa599d4
+Status: Image is up to date for wordpress:6.8-php8.3-apache
+docker.io/library/wordpress:6.8-php8.3-apache
+a78d8a1c5f98ba11b5bdb4e73eb1fa23d23201b1b79a21c95c17eb140c5d3ed9
+a9206753c7c8bc528aadbb6d64d92fa3c3a5062c414a86280b9299dc202349b9
+927af5bd95ac39df93433c55b08bc44b137796b2a491bce824c91a98dcf0184c
+Post ID: 4
+29.10.1
+/usr/sbin/mysqld  Ver 8.0.46 for Linux on aarch64 (MySQL Community Server - GPL)
+WordPress 6.8.3 PHP 8.3.28
+927af5bd95ac wordpress:6.8-php8.3-apache Up 17 seconds 0.0.0.0:8080->80/tcp, [::]:8080->80/tcp wp-web
+a9206753c7c8 mysql:8.0 Up 20 seconds 3306/tcp, 33060/tcp wp-db
+NAME      CPU %     MEM USAGE / LIMIT     MEM %
+wp-db     26.41%    370MiB / 2.903GiB     12.45%
+wp-web    0.10%     56.43MiB / 2.903GiB   1.90%
+$ curl -- ... (HTTP status)
+200
+This post was saved before the containers were recreated.
+$ docker stop wp-web wp-db
+wp-web
+wp-db
+=== READY FOR SNAPSHOT ===
+Failed to connect to system scope bus via local transport: No such file or directory
+=== VM SNAPSHOT ===
+1       before-container-recreation      0 B 2026-11-27 17:12:11  0000:00:00.000          0
+29.10.1
+=== SECOND RUN ===
+$ docker rm wp-web wp-db
+wp-web
+wp-db
+19f2719c819df78796a300f216fa5ec64133dd84ac8309883fcc15d5ce550446
+4d69880b404d806ef963db3b702fc80560626d26f6a50582c7ffdf212db5e24d
+$ docker ps
+4d69880b404d wordpress:6.8-php8.3-apache Up 18 seconds 0.0.0.0:8080->80/tcp, [::]:8080->80/tcp wp-web
+19f2719c819d mysql:8.0 Up 20 seconds 3306/tcp, 33060/tcp wp-db
+$ docker inspect (NanoCpus, Memory, Ports)
+/wp-db cpu_nano=600000000 memory_bytes=805306368 published={}
+/wp-web cpu_nano=600000000 memory_bytes=536870912 published={"80/tcp":[{"HostIp":"","HostPort":"8080"}]}
+NAME      CPU %     MEM USAGE / LIMIT   MEM %
+wp-db     10.23%    415.6MiB / 768MiB   54.11%
+wp-web    0.11%     107.3MiB / 512MiB   20.96%
+$ curl -- ... (HTTP status)
+200
+This post was saved before the containers were recreated.
+$ cat /wp/wp_data/lab-marker.txt
+Persistent WordPress content
+Post ID after recreation: 4
+=== LAB5 DONE ===
+=== MACOS CHECK ===
+curl: (28) Operation timed out after 8005 milliseconds with 0 bytes received
+$ ssh -fN -L 127.0.0.1:18080:127.0.0.1:8080 -p 2221 root@127.0.0.1
+$ curl --proxy http://127.0.0.1:18081 http://127.0.0.1:8080/?p=4
+200
